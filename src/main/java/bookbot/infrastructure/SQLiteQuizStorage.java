@@ -18,7 +18,8 @@ public class SQLiteQuizStorage implements QuizStateStorage {
     @Override
     public void save(long userId, Quiz quiz) {
         String quizJson = gson.toJson(quiz);
-        String sql = "INSERT INTO quiz_state(user_id, quiz_json VALUES(?, ?)" + "ON CONFLICT (user_id) DO UPDATE SET quiz_json = ?";
+        String sql = "INSERT INTO quiz_state(user_id, quiz_json) VALUES(?, ?) " +
+                "ON CONFLICT(user_id) DO UPDATE SET quiz_json = ?";
 
         try (Connection conn = DriverManager.getConnection(url);
             PreparedStatement pstmt = conn.prepareStatement(sql)) {
