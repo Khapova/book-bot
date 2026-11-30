@@ -2,9 +2,11 @@ package bookbot;
 
 import bookbot.application.*;
 import bookbot.application.ports.BookProvider;
+import bookbot.application.ports.QuizStateStorage;
 import bookbot.domain.Recommender;
 import bookbot.infrastructure.InMemoryStorage;
 import bookbot.infrastructure.SQLiteBookProvider;
+import bookbot.infrastructure.SQLiteQuizStorage;
 import bookbot.presentation.telegram.TelegramBotHandler;
 
 
@@ -12,7 +14,7 @@ import bookbot.presentation.telegram.TelegramBotHandler;
 public class Main {
 
     public static void main(String[] args) {
-    	InMemoryStorage storage = new InMemoryStorage();
+    	QuizStateStorage storage = new SQLiteQuizStorage();
         BookProvider bookProvider = new SQLiteBookProvider();
         Recommender recommender = new Recommender(bookProvider.getAllBooks());
 
