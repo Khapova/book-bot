@@ -9,12 +9,13 @@ import okhttp3.Response;
 
 public class GoogleBooksApiProvider implements BookDetailsProvider {
     private final OkHttpClient client = new OkHttpClient();
+    private final String apiKey = "AIzaSyBZlNuEhQnqw86jKbzjSuFhhVsbAhbuQ-4";
 
    
     private JsonObject fetchVolumeInfo(String bookTitle) {
         try {
             String query = bookTitle.replace(" ", "+");
-            String url = "https://www.googleapis.com/books/v1/volumes?q=" + query;
+            String url = "https://www.googleapis.com/books/v1/volumes?q=" + query + "&key=" + apiKey;
 
             Request request = new Request.Builder().url(url).build();
             try (Response response = client.newCall(request).execute()) {
