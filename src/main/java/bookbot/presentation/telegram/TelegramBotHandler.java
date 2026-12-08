@@ -83,7 +83,7 @@ public class TelegramBotHandler {
                     sendQuestion(userId, questionData);
                 }
                 else if (result instanceof RecommendationResult recommendationResult) {
-                    sendRecommendation(userId, recommendationResult);
+                    sendRecommendations(userId, recommendationResult);
                 }
             }
             catch (IllegalArgumentException | IllegalStateException e) {
@@ -107,29 +107,47 @@ public class TelegramBotHandler {
         bot.execute(message);
     }
     
-    private void sendRecommendation(long userId, RecommendationResult result) {
-        
+    private void sendRecommendations(long userId, RecommendationResult result) {
         bot.execute(new SendMessage(userId, "Вот что вам может понравиться:"));
 
         for (BookData book : result.getRecommendation().getBooks()) {
-            String caption = "📖 *" + book.getTitle() + "* — " + book.getAuthor();
+           
+            String caption = book.getTitle() + " — " + book.getAuthor();
+            
+         
+            String description = bookDetailsProvider.getDescription(book.getTitle());
+            if (description != null && !description.isEmpty()) {
+        
+                if (description.length() > 700) {
+                    description = description.substring(0, 700) + "...";
+                }
+                caption += "\n\n" + description;
+            }
+
             String coverUrl = bookDetailsProvider.getCoverUrl(book.getTitle());
 
             if (coverUrl != null) {
-            
+               
                 SendPhoto sendPhoto = new SendPhoto(userId, coverUrl)
-                        .caption(caption)
-                        .parseMode(ParseMode.Markdown);
-                bot.execute(sendPhoto);
+                        .caption(caption); 
+                
+                com.pengrad.telegrambot.response.BaseResponse response = bot.execute(sendPhoto);
+                if (!response.isOk()) {
+                    System.out.println("ОШИБКА ФОТО: " + response.description());
+                   
+                    bot.execute(new SendMessage(userId, caption));
+                }
             } else {
                 
-                bot.execute(new SendMessage(userId, caption).parseMode(ParseMode.Markdown));
+                bot.execute(new SendMessage(userId, caption));
             }
         }
 
-       
         bot.execute(new SendMessage(userId, "Чтобы начать заново, напишите /start"));
     }
+
+       
+        
 
     private void extracted(long userId) {
         String text = "Отвечай на мои вопросы, пиши только те варианты, которые я тебе предложил\n" +
