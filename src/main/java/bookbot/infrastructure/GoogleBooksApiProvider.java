@@ -10,7 +10,7 @@ import okhttp3.Response;
 public class GoogleBooksApiProvider implements BookDetailsProvider {
     private final OkHttpClient client = new OkHttpClient();
 
-    // Вспомогательный метод, чтобы не дублировать код запроса
+   
     private JsonObject fetchVolumeInfo(String bookTitle) {
         try {
             String query = bookTitle.replace(" ", "+");
@@ -42,7 +42,7 @@ public class GoogleBooksApiProvider implements BookDetailsProvider {
         if (volumeInfo != null && volumeInfo.has("imageLinks")) {
             JsonObject imageLinks = volumeInfo.getAsJsonObject("imageLinks");
             if (imageLinks.has("thumbnail")) {
-                // Меняем http на https для Telegram
+             
                 return imageLinks.get("thumbnail").getAsString().replace("http://", "https://");
             }
         }

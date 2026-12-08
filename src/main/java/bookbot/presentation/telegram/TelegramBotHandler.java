@@ -1,24 +1,38 @@
 package bookbot.presentation.telegram;
 
-import bookbot.application.*;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Update;
+import com.pengrad.telegrambot.model.request.InlineKeyboardButton;
 import com.pengrad.telegrambot.model.request.InlineKeyboardMarkup;
+import com.pengrad.telegrambot.model.request.ParseMode;
 import com.pengrad.telegrambot.request.AnswerCallbackQuery;
 import com.pengrad.telegrambot.request.SendMessage;
-import com.pengrad.telegrambot.model.request.InlineKeyboardButton; 
+import com.pengrad.telegrambot.request.SendPhoto;
+
+import bookbot.application.AnswerQuestion;
+import bookbot.application.AnswerResult;
+import bookbot.application.BookData;
+import bookbot.application.NextQuestionResult;
+import bookbot.application.QuestionData;
+import bookbot.application.RecommendationResult;
+import bookbot.application.ResetQuiz;
+import bookbot.application.StartQuiz;
+import bookbot.application.ports.BookDetailsProvider; 
 
 public class TelegramBotHandler {
     private final com.pengrad.telegrambot.TelegramBot bot;
     private final StartQuiz startQuiz;
     private final AnswerQuestion answerQuestion;
     private final ResetQuiz resetQuiz;
+    private final BookDetailsProvider bookDetailsProvider;
 
-    public TelegramBotHandler(String token, StartQuiz startQuiz, AnswerQuestion answerQuestion, ResetQuiz resetQuiz) {
+
+    public TelegramBotHandler(String token, StartQuiz startQuiz, AnswerQuestion answerQuestion, ResetQuiz resetQuiz, BookDetailsProvider bookDetailsProvider) {
         this.bot = new com.pengrad.telegrambot.TelegramBot(token);
         this.startQuiz = startQuiz;
         this.answerQuestion = answerQuestion;
         this.resetQuiz = resetQuiz;
+        this.bookDetailsProvider = bookDetailsProvider;
     }
 
     public void start() {
@@ -94,13 +108,27 @@ public class TelegramBotHandler {
     }
     
     private void sendRecommendation(long userId, RecommendationResult result) {
-    	StringBuilder text = new StringBuilder("Вот что вам может понравиться:\n\n");
-    	
-    	for (BookData book : result.getRecommendation().getBooks()) {
-    		text.append(book.getTitle()).append(" — ").append(book.getAuthor()).append("\n\n");
-    	}
-    	text.append("Чтобы начать заново, напишите /start");
-    	bot.execute(new SendMessage(userId, text.toString()));
+        
+        bot.execute(new SendMessage(userId, "Вот что вам может понравиться:"));
+
+        for (BookData book : result.getRecommendation().getBooks()) {
+            String caption = "📖 *" + book.getTitle() + "* — " + book.getAuthor();
+            String coverUrl = bookDetailsProvider.getCoverUrl(book.getTitle());
+
+            if (coverUrl != null) {
+            
+                SendPhoto sendPhoto = new SendPhoto(userId, coverUrl)
+                        .caption(caption)
+                        .parseMode(ParseMode.Markdown);
+                bot.execute(sendPhoto);
+            } else {
+                
+                bot.execute(new SendMessage(userId, caption).parseMode(ParseMode.Markdown));
+            }
+        }
+
+       
+        bot.execute(new SendMessage(userId, "Чтобы начать заново, напишите /start"));
     }
 
     private void extracted(long userId) {
